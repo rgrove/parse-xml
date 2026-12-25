@@ -29,40 +29,48 @@ export class XmlError extends Error {
     xml: string,
   ) {
     let column = 1;
-    let excerpt = '';
     let line = 1;
+    let lineStart = 0;
+    let offset = 0;
 
-    // Find the line and column where the error occurred.
+    // The scanner counts Unicode code points. Keep a separate UTF-16 offset
+    // for slicing the input, since a character can span two code units.
     for (let i = 0; i < charIndex; ++i) {
-      let char = xml[i];
-
-      if (char === '\n') {
+      if (xml[offset] === '\n') {
         column = 1;
-        excerpt = '';
         line += 1;
+        lineStart = ++offset;
       } else {
         column += 1;
-        excerpt += char;
+        offset += (xml.codePointAt(offset) as number) > 65535 ? 2 : 1;
       }
     }
 
-    let eol = xml.indexOf('\n', charIndex);
-
-    excerpt += eol === -1
-      ? xml.slice(charIndex)
-      : xml.slice(charIndex, eol);
-
+    // Keep the same 50-character window without splitting surrogate pairs
+    // or allocating an array for the entire line.
     let excerptStart = 0;
+    let excerpt = '';
+    let length = 0;
 
-    // Keep the excerpt below 50 chars, but always keep the error position in
-    // view.
-    if (excerpt.length > 50) {
-      if (column < 40) {
-        excerpt = excerpt.slice(0, 50);
-      } else {
-        excerptStart = column - 20;
-        excerpt = excerpt.slice(excerptStart, column + 30);
+    for (let char of xml.slice(lineStart)) {
+      if (char === '\n') {
+        break;
       }
+
+      if (length === 50 && column >= 40) {
+        excerptStart = column - 20;
+        excerpt = [ ...excerpt ].slice(excerptStart).join('');
+      }
+
+      if (length === excerptStart + 50) {
+        break;
+      }
+
+      if (length >= excerptStart) {
+        excerpt += char;
+      }
+
+      ++length;
     }
 
     super(

@@ -255,6 +255,27 @@ describe('Parser', () => {
       assert.strictEqual(error.name, 'XmlError');
     });
 
+    it('locates the error on the correct line after multibyte characters', () => {
+      assert.throws(() => parseXml('<a>😀</a>\nfoo'), {
+        column: 1,
+        excerpt: 'foo',
+        line: 2,
+        message: 'Extra content at the end of the document (line 2, column 1)\n' +
+          '  foo\n' +
+          '  ^\n',
+        pos: 9,
+      });
+    });
+
+    it('keeps the error in view when truncating a line of multibyte characters', () => {
+      assert.throws(() => parseXml('<a>' + '😀'.repeat(50) + ']]></a>'), {
+        column: 54,
+        excerpt: '😀'.repeat(19) + ']]></a>',
+        line: 1,
+        pos: 53,
+      });
+    });
+
     describe('element contains CDATA section close delimiter', () => {
       it('throws an error', () => {
         assert.throws(() => {
