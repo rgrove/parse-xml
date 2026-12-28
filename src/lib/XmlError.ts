@@ -46,32 +46,15 @@ export class XmlError extends Error {
       }
     }
 
-    // Keep the same 50-character window without splitting surrogate pairs
-    // or allocating an array for the entire line.
-    let excerptStart = 0;
-    let excerpt = '';
-    let length = 0;
+    // Split the line into code points so that truncating it can't split a
+    // surrogate pair.
+    let eol = xml.indexOf('\n', offset);
+    let chars = [ ...xml.slice(lineStart, eol === -1 ? xml.length : eol) ];
 
-    for (let char of xml.slice(lineStart)) {
-      if (char === '\n') {
-        break;
-      }
-
-      if (length === 50 && column >= 40) {
-        excerptStart = column - 20;
-        excerpt = [ ...excerpt ].slice(excerptStart).join('');
-      }
-
-      if (length === excerptStart + 50) {
-        break;
-      }
-
-      if (length >= excerptStart) {
-        excerpt += char;
-      }
-
-      ++length;
-    }
+    // Keep the excerpt below 50 chars, but always keep the error position in
+    // view.
+    let excerptStart = chars.length > 50 && column >= 40 ? column - 20 : 0;
+    let excerpt = chars.slice(excerptStart, excerptStart + 50).join('');
 
     super(
       `${message} (line ${line}, column ${column})\n`

@@ -2,6 +2,12 @@
 
 All notable changes to parse-xml are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+
+-   The line, column, and excerpt reported for an error that follows a character outside the Basic Multilingual Plane (such as an emoji) are now correct. [#57](https://github.com/rgrove/parse-xml/pull/57) (@anticipate218)
+
 ## 5.2.0 (2026-11-11)
 
 ### Added

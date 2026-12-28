@@ -276,6 +276,15 @@ describe('Parser', () => {
       });
     });
 
+    it('keeps the start of a long line of multibyte characters when the error is near the start', () => {
+      assert.throws(() => parseXml('<a>]]>' + '😀'.repeat(60) + '</a>'), {
+        column: 4,
+        excerpt: '<a>]]>' + '😀'.repeat(44),
+        line: 1,
+        pos: 3,
+      });
+    });
+
     describe('element contains CDATA section close delimiter', () => {
       it('throws an error', () => {
         assert.throws(() => {
