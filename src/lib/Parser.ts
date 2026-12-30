@@ -312,9 +312,13 @@ export class Parser {
     let startIndex = this.scanner.charIndex;
     let ref = this.consumeReference();
 
+    if (ref === false) {
+      return false;
+    }
+
     return ref
       ? this.addText(ref, startIndex, false)
-      : false;
+      : true;
   }
 
   /**
