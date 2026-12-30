@@ -226,6 +226,25 @@ describe('Parser', () => {
       });
     });
 
+    describe('when the resolved value is an empty string', () => {
+      beforeEach(() => {
+        options.resolveUndefinedEntity = () => '';
+      });
+
+      it('continues parsing subsequent content without adding an empty text node', () => {
+        let { root } = parseXml('<root>a&empty;b</root>', options);
+        assert.strictEqual(root.children.length, 1);
+        assert.strictEqual(root.children[0].text, 'ab');
+
+        ({ root } = parseXml('<root>&empty;<child/></root>', options));
+        assert.strictEqual(root.children.length, 1);
+        assert.strictEqual(root.children[0].name, 'child');
+
+        ({ root } = parseXml('<root>&empty;</root>', options));
+        assert.strictEqual(root.children.length, 0);
+      });
+    });
+
     describe('when the resolved value is not a string, `null`, or `undefined`', () => {
       it('throws an error', () => {
         assert.throws(() => {
